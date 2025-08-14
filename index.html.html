@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RevalRP – československý RP server</title>
+  <meta name="description" content="RevalRP je CZ/SK roleplay server. Přidej se na náš Discord a začni svoji RP cestu!" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      /* RevalRP paleta: bílo – tmavě modrá */
+      --bg: #0a1f44;         /* tmavé pozadí */
+      --bg-2:#0d264f;        /* tmavší panely */
+      --text:#ffffff;        /* bílý text */
+      --muted:#c7d2fe;       /* velmi světlá modrá */
+      --accent:#1e90ff;      /* akcent/tlačítka */
+      --accent-2:#22d3ee;    /* sekundární akcent */
+      --ring:#60a5fa;        /* focus ring */
+      --radius: 18px;
+      --shadow: 0 12px 40px rgba(2, 6, 23, .55);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji";
+      color:var(--text); background:var(--bg); line-height:1.6; scroll-behavior:smooth;
+    }
+    a{color:inherit; text-decoration:none}
+    img{max-width:100%; display:block}
+    .container{max-width:1150px; margin-inline:auto; padding:0 1.1rem}
+
+    /* Header / Nav */
+    header{position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(10px);
+      background:linear-gradient( to right, rgba(10,31,68,.92), rgba(7,18,40,.72)); border-bottom:1px solid #133060;}
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.9rem 0}
+    .brand{display:flex; align-items:center; gap:.7rem; font-weight:800; letter-spacing:.2px}
+    .brand img{width:42px; height:42px}
+    .menu{display:flex; gap:.35rem; align-items:center}
+    .menu a{padding:.55rem .8rem; border-radius:10px; color:#ccdaff}
+    .menu a:hover{background:#0e2251}
+    .cta{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#041016; font-weight:800; padding:.6rem .95rem; border-radius:12px; box-shadow:var(--shadow)}
+    .burger{display:none}
+
+    /* Hero */
+    .hero{position:relative; isolation:isolate; min-height:72vh; display:grid; place-items:center; text-align:center;}
+    .hero::before{content:""; position:absolute; inset:0;
+      background:
+        radial-gradient(900px 400px at 20% -20%, #1b3b7a80, transparent),
+        radial-gradient(600px 300px at 100% 0%, #0ea5e980, transparent),
+        url('https://images.unsplash.com/photo-1518306727298-4c17e1bf8cff?q=80&w=1800&auto=format&fit=crop') center/cover no-repeat;
+      filter:saturate(110%); z-index:-2;}
+    .hero::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,31,68,.65), rgba(10,31,68,.95)); z-index:-1}
+    .hero-inner{padding:clamp(2rem,6vw,4rem) 0}
+    .badge{display:inline-flex; gap:.5rem; align-items:center; background:#0e2251; border:1px solid #1a3b7a; color:#bcd1ff; padding:.35rem .6rem; border-radius:999px}
+    h1{font-size:clamp(2rem,4vw,3.2rem); line-height:1.1; margin:.9rem 0 .7rem; font-weight:800}
+    .lead{max-width:760px; margin:0 auto; color:#e3ebff}
+
+    /* Sections */
+    section{padding:clamp(2.2rem,6vw,4rem) 0}
+    h2{font-size:clamp(1.6rem,3vw,2.1rem); margin:0 0 .6rem;}
+    .muted{color:#c8d3ff}
+
+    /* Cards */
+    .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem}
+    .card{background:linear-gradient(180deg, #0c214b, #0b1d42); border:1px solid #18366f; border-radius:var(--radius); padding:1.1rem; box-shadow:var(--shadow)}
+    .card p{color:#c8d6ff}
+    .icon{width:28px; height:28px; opacity:.95}
+
+    /* Team */
+    .team{display:grid; grid-template-columns:repeat(4,1fr); gap:1rem}
+    .member{background:#0c214b; border:1px solid #18366f; border-radius:var(--radius); padding:1rem; text-align:center}
+    .avatar{width:72px; height:72px; border-radius:999px; margin:0 auto .6rem; background:#0b1d42; display:grid; place-items:center; overflow:hidden}
+    .role{display:inline-block; margin-top:.4rem; font-size:.85rem; padding:.2rem .55rem; border-radius:999px; background:#12306a; color:#cfe1ff; border:1px solid #284e9e}
+
+    /* Timeline */
+    .timeline{position:relative; margin-top:1rem}
+    .timeline::before{content:""; position:absolute; left:18px; top:0; bottom:0; width:2px; background:#1a3b7a}
+    .t-item{display:grid; grid-template-columns:40px 1fr; gap:1rem; margin:1rem 0}
+    .dot{width:14px; height:14px; border-radius:999px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); margin-top:.2rem; box-shadow:0 0 0 6px rgba(30,144,255,.18)}
+
+    /* Updates */
+    .updates{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem}
+    .update{border:1px solid #1a3b7a; border-radius:var(--radius); background:#0c214b; padding:1rem}
+    .pill{display:inline-block; font-size:.85rem; padding:.2rem .55rem; border-radius:999px; background:#12306a; color:#cfe1ff; border:1px solid #284e9e}
+
+    /* FAQ / Rules / Law (accordion) */
+    details{background:#0c214b; border:1px solid #18366f; border-radius:var(--radius); padding:1rem; margin:.6rem 0}
+    details[open]{background:#0b1d42}
+    summary{cursor:pointer; font-weight:700}
+    details p, details ul{color:#c8d6ff; margin:.6rem 0 0}
+
+    /* Tables */
+    table{width:100%; border-collapse:collapse; margin-top:.8rem}
+    th, td{border:1px solid #18366f; padding:.6rem; text-align:left}
+    th{background:#0b1d42}
+
+    /* Footer */
+    footer{padding:2rem 0; border-top:1px solid #143264; text-align:center; color:#cfe1ff}
+
+    /* Animations */
+    .fade-up{opacity:0; transform:translateY(12px); animation:fadeUp .7s ease both}
+    .fade-up.d2{animation-delay:.15s}
+    .fade-up.d3{animation-delay:.3s}
+    @keyframes fadeUp{to{opacity:1; transform:none}}
+
+    /* Responsive */
+    @media (max-width: 1080px){.team{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width: 960px){
+      .cards{grid-template-columns:1fr 1fr}
+      .updates{grid-template-columns:1fr 1fr}
+      .menu{display:none}
+      .burger{display:inline-flex; gap:.5rem; align-items:center; background:#0e2251; border:1px solid #1a3b7a; padding:.45rem .7rem; border-radius:10px; color:#cfe1ff}
+      .menu.open{display:flex; flex-direction:column; position:absolute; right:1.1rem; left:1.1rem; top:64px; background:#0c214b; border:1px solid #18366f; border-radius:14px; padding:.7rem}
+      .menu.open a{padding:.7rem .9rem}
+    }
+    @media (max-width: 640px){
+      .cards{grid-template-columns:1fr}
+      .updates{grid-template-columns:1fr}
+      .team{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <!-- Header / Nav -->
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#" aria-label="RevalRP domů">
+        <img src="Reval.png" alt="RevalRP logo"/>
+        <span>RevalRP</span>
+      </a>
+      <nav>
+        <button class="burger" aria-expanded="false" aria-controls="navMenu" id="burger">☰ Menu</button>
+        <div class="menu" id="navMenu">
+          <a href="#kdo-jsme">Kdo jsme</a>
+          <a href="#aktivity">Aktivity</a>
+          <a href="#tym">Tým</a>
+          <a href="#historie">Historie</a>
+          <a href="#aktuality">Aktuality</a>
+          <a href="#pravidla">Pravidla</a>
+          <a href="#zakonik">Zákoník</a>
+          <a href="#faq" class="cta">FAQ</a>
+          <a href="https://discord.gg/RSCt4NgWxE" class="cta">Discord</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <span class="badge fade-up">🎮 CZ/SK roleplay komunita</span>
+      <h1 class="fade-up d2">RevalRP – jedinečný RP server</h1>
+      <p class="lead fade-up d3">Moderní RP server s přátelskou komunitou a férovými pravidly. Přidej se na Discord a nastartuj svou novou postavu ještě dnes.</p>
+      <p style="margin-top:1rem" class="fade-up d3">
+        <a class="cta" href="https://discord.gg/RSCt4NgWxE">Přidej se k nám na Discord</a>
+      </p>
+    </div>
+  </section>
+
+  <main>
+    <!-- Kdo jsme -->
+    <section id="kdo-jsme">
+      <div class="container">
+        <h2>🎯 Kdo jsme</h2>
+        <p class="muted">RevalRP je CZ/SK RP server postavený na zábavě, příbězích a respektu ke hře. Zakládáme si na férové ekonomice, aktivním admin týmu a komunitních eventech.</p>
+        <div class="cards" style="margin-top:1rem">
+          <article class="card">
+            <div style="display:flex; align-items:center; gap:.6rem">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 4-9 4-9-4 9-4zm0 7l9 4-9 4-9-4 9-4zm0 7l9 4-9 4-9-4 9-4z"/></svg>
+              <h3>Stabilní server</h3>
+            </div>
+            <p>Výkon a stabilita pro plynulé RP bez lagů.</p>
+          </article>
+          <article class="card">
+            <div style="display:flex; align-items:center; gap:.6rem">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5h4v2h-6V7h2z"/></svg>
+              <h3>Aktivní admini</h3>
+            </div>
+            <p>Rychlá podpora, spravedlivé řešení reportů.</p>
+          </article>
+          <article class="card">
+            <div style="display:flex; align-items:center; gap:.6rem">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7h18v2H3V7zm0 4h18v2H3v-2zm0 4h12v2H3v-2z"/></svg>
+              <h3>Komunitní eventy</h3>
+            </div>
+            <p>Pravidelné akce, turnaje a tematické večery.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aktivity -->
+    <section id="aktivity">
+      <div class="container">
+        <h2>🧭 Aktivity</h2>
+        <div class="cards">
+          <article class="card">
+            <div style="display:flex; align-items:center; gap:.6rem">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v12H3zM5 8v8h14V8H5zm2 2h5v4H7v-4z"/></svg>
+              <h3>Legální</h3>
+            </div>
+            <p>Taxík, doručování, podnikání, státní složky, zdravotnictví.</p>
+          </article>
+          <article class="card">
+            <div style="display:flex; align-items:center; gap:.6rem">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h10l1 4H6l1-4zm-1 6h12l-1.5 9h-9L6 10z"/></svg>
+              <h3>Nelegální</h3>
+            </div>
+            <p>Vykrádání, dovozy, výroba a distribuce – risk i odměna.</p>
+          </article>
+          <article class="card">
+            <div style="display:flex; align-items:center; gap:.6rem">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-5a1 1 0 011 1v2h-2V3a1 1 0 011-1zm0 20a1 1 0 01-1-1v-2h2v2a1 1 0 01-1 1z"/></svg>
+              <h3>Zábava</h3>
+            </div>
+            <p>Sporty, závody, kasino, kino, soutěže o ceny.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tým -->
+    <section id="tym">
+  <div class="container">
+    <h2>👥 Tým RevalRP</h2>
+    <p class="muted">Seznam členů týmu seřazený hierarchicky.</p>
+
+    <!-- Vedení -->
+    <h3 style="text-align:center; margin-top:2rem;">Vedení</h3>
+    <div class="team" style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+      <div class="member fade-up">
+        <div class="avatar"><img src="toki.png" alt="Avatar" style="width:60px"></div>
+        <strong>TOKICZZZZ</strong>
+        <div class="role">Owner</div>
+        <p class="muted">Discord: @danikbrooop_19947</p>
+      </div>
+    </div>
+
+    <!-- Admin Supervisor -->
+    <h3 style="text-align:center; margin-top:2rem;">Admin Supervisor</h3>
+    <div class="team" style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+      <div class="member fade-up">
+        <div class="avatar"><img src="zerox.gif" alt="Avatar" style="width:60px"></div>
+        <strong>Guliads</strong>
+        <div class="role">Admin Supervisor</div>
+        <p class="muted">Discord: @zerox2862</p>
+      </div>
+    </div>
+
+    <!-- Dev Team -->
+    <h3 style="text-align:center; margin-top:2rem;">Dev Team</h3>
+    <div class="team" style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+      <div class="member fade-up">
+        <div class="avatar"><img src="retro.gif" alt="Avatar" style="width:60px"></div>
+        <strong>Retro</strong>
+        <div class="role">Developer</div>
+        <p class="muted">Discord: @retroeu</p>
+      </div>
+      <div class="member fade-up">
+        <div class="avatar"><img src="slusha.png" alt="Avatar" style="width:60px"></div>
+        <strong>𝖘𝖑𝖚𝖘𝖍𝖊𝖐𝖞𝖘🧃
+</strong>
+        <div class="role">Car-Developer</div>
+        <p class="muted">Discord: @slush3nkys</p>
+      </div>
+    </div>
+
+    <!-- Admin -->
+    <h3 style="text-align:center; margin-top:2rem;">Admin</h3>
+    <div class="team" style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+      <!-- 10x admin -->
+      <div class="member fade-up"><div class="avatar"><img src="pepa.png" alt="Avatar" style="width:60px"></div><strong>Itz_Pepa1012
+</strong><div class="role">Admin</div><p class="muted">Discord: @pepa1012
+</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="retro.gif" alt="Avatar" style="width:60px"></div><strong>Retro
+</strong><div class="role">Admin</div><p class="muted">Discord: @retroeu</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="houby.png" alt="Avatar" style="width:60px"></div><strong>hyby</strong><div class="role">Admin</div><p class="muted">Discord: @hybyxd1</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="luky.png" alt="Avatar" style="width:60px"></div><strong>luky100_</strong><div class="role">Admin</div><p class="muted">Discord: @luky100.</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="angel.png" alt="Avatar" style="width:60px"></div><strong>Angel
+</strong><div class="role">Admin</div><p class="muted">Discord: @mudr.angel</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="vita.png" alt="Avatar" style="width:60px"></div><strong>Víta
+</strong><div class="role">Admin</div><p class="muted">Discord: @.freeziz.</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="Snowy.gif" alt="Avatar" style="width:60px"></div><strong>Snowy</strong><div class="role">Admin</div><p class="muted">Discord: @snehuliakk</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="jarda.png" alt="Avatar" style="width:60px"></div><strong>jardablcz</strong><div class="role">Admin</div><p class="muted">Discord: @jardablcz</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="susgamer.png" alt="Avatar" style="width:60px"></div><strong>𝔖𝔲𝔰𝔊𝔞𝔪𝔢𝔯կօկ
+</strong><div class="role">Admin</div><p class="muted">Discord: @susgamer404</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="termik.png" alt="Avatar" style="width:60px"></div><strong>Termik👑
+</strong><div class="role">Admin</div><p class="muted">Discord: @pati_ceeekkk_76</p></div>
+    </div>
+
+    <!-- WL Adder -->
+    <h3 style="text-align:center; margin-top:2rem;">WL Adder</h3>
+    <div class="team" style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+      <div class="member fade-up"><div class="avatar"><img src="maty.png" alt="Avatar" style="width:60px"></div><strong>Matěj H.
+</strong><div class="role">WL Adder</div><p class="muted">Discord: @matyhor.</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="havisek.png" alt="Avatar" style="width:60px"></div><strong>hav1sek</strong><div class="role">WL Adder</div><p class="muted">Discord: @malkajicek</p></div>
+      <div class="member fade-up"><div class="avatar"><img src="spect.png" alt="Avatar" style="width:60px"></div><strong>sp3ct</strong><div class="role">WL Adder</div><p class="muted">Discord: @sp3ctik</p></div>
+    </div>
+
+  </div>
+</section>
+
+
+    <!-- Historie / Timeline -->
+    <section id="historie">
+  <div class="container">
+    <h2>📜 Historie RevalRP</h2>
+    <div class="timeline">
+
+      <div class="t-item">
+        <div><div class="dot"></div></div>
+        <div>
+          <strong>2025 – Zrod nové éry</strong>
+          <p class="muted">
+            Začátkem roku 2025 se skupina nadšenců do roleplaye rozhodla vytvořit projekt, který nebude jen dalším běžným serverem, 
+            ale komunitou, kde mají hráči svobodu, příběhy a prostor pro vlastní kreativitu. 
+            Tak se zrodil RevalRP – server, který od prvního dne kladl důraz na férovost, kvalitní skripty a prostředí podporující opravdový RP zážitek.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-item">
+        <div><div class="dot"></div></div>
+        <div>
+          <strong>2025 – Cesta za vyšší úrovní</strong>
+          <p class="muted">
+            Každý měsíc jsme přinášeli nové funkce, opravovali chyby a naslouchali zpětné vazbě hráčů. 
+            Od optimalizace výkonu, přes realistické ekonomické systémy, až po unikátní zákoník a propracované frakce – cílem bylo vždy posunout server o level výš.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-item">
+        <div><div class="dot"></div></div>
+        <div>
+          <strong>Budování komunity</strong>
+          <p class="muted">
+            Nešlo jen o technickou stránku – velký důraz jsme kladli na komunitu. 
+            Moderátorský a administrátorský tým byl sestaven z lidí, kteří milují RP a dokáží hráčům pomoct i inspirovat je k propracovaným příběhům.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-item">
+        <div><div class="dot"></div></div>
+        <div>
+          <strong>Ambice stát se konkurencí</strong>
+          <p class="muted">
+            Od prvního dne jsme měli jasný cíl – vybudovat projekt, který se vyrovná i těm největším českým a slovenským RP serverům, 
+            a stát se respektovaným konkurentem na scéně. 
+            Každá aktualizace, každý event a každá změna směřovala k tomu, aby se RevalRP dostal na mapu mezi špičku.
+          </p>
+        </div>
+      </div>
+
+      <div class="t-item">
+        <div><div class="dot"></div></div>
+        <div>
+          <strong>2025+ – Budoucnost</strong>
+          <p class="muted">
+            RevalRP nikdy neusíná. Neustále se rozvíjíme, inovujeme a hledáme nové způsoby, jak hráčům nabídnout zážitek, který nikde jinde nenajdou. 
+            S vizí, že hranice neexistují, a s komunitou, která nás posouvá dál, pokračujeme v cestě vzhůru.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+    <!-- Pravidla -->
+    <section id="pravidla">
+  <div class="container">
+    <h2>📘 Pravidla serveru</h2>
+    <p class="muted">Oficiální pravidla RevalRP. Používej rozbalovací sekce pro rychlou orientaci.</p>
+
+    <!-- 1) POJMY -->
+    <details>
+      <summary>1) Pojmy (IC/OOC, /me, /do, /try, další)</summary>
+      <div class="rules">
+        <ol>
+          <li>
+            <strong>1.1. OOC – Out Of Character</strong><br>
+            Situace, kdy řešíte věci mimo hru.
+          </li>
+          <li>
+            <strong>1.2. IC – In Character</strong><br>
+            Situace, kdy jste připojeni ve hře a vše řešíte za svoji postavu.
+          </li>
+          <li>
+            <strong>1.3. /ME</strong><br>
+            Popisuje určitou činnost, emoci, náladu a animace, které nelze ve hře provést.<br>
+            – Zákaz <code>/me</code> a <code>/do</code> popisující nejednoznačnou činnost.<br>
+            – Je zakázáno se vyjadřovat vulgárně do <code>/me</code>.<br>
+            <em>Příklady správně:</em> <code>/me Otevírá okno</code>, <code>/me Vytahuje ID kartu z peněženky</code><br>
+            <em>Příklady špatně:</em> <code>/me bere/pokládá</code>, <code>/me vytahuje/schovává</code>
+          </li>
+          <li>
+            <strong>1.4. /DO</strong><br>
+            Herní příkaz pro uvedení stavu některé z činností.<br>
+            – Příkazem se nesmí lhát ani omezovat RP ostatním hráčům.<br>
+            – Zákaz situací spojených s pravidlem reversmeta.<br>
+            – Do <code>/me</code> a <code>/do</code> se nesmí psát myšlenky.<br>
+            – Zákaz vulgarit do <code>/do</code>.<br>
+            <em>Příklady správně:</em> <code>/do Jaký je stav pacienta?</code>, <code>/do Pacient je stabilizovaný.</code>
+          </li>
+          <li>
+            <strong>1.5. /TRY</strong><br>
+            Náhodně vygeneruje ANO/NE + text. Slouží jen k rozvinutí RP.<br>
+            – Nelze tím RPit zranění (výjimka: přítomnost jiného hráče).<br>
+            – Zákaz vulgarit do <code>/try</code>.<br>
+            – Zákaz RPit passive přes <code>/try</code> (např. <code>/do je auto pojízdné?</code> → <code>/try Ano</code> je špatně).<br>
+            <em>Příklad správně:</em> Hráč1: <code>/do Prosakuje obvaz?</code> Hráč2: <code>/try</code><br>
+            <em>Příklad špatně:</em> <code>/do je auto pojízdné</code> → <code>/try</code>
+          </li>
+          <li>
+            <strong>1.6. /STAV</strong><br>
+            Nastavení stavu postavy (ne myšlenek). Zákaz vulgarit do <code>/stav</code>.<br>
+            <em>Správně:</em> <code>/stav má obvázané koleno</code><br>
+            <em>Špatně:</em> <code>/stav je zamyšlený</code>, <code>/stav má špatnou náladu</code>
+          </li>
+          <li>
+            <strong>1.7. KOS – Kill On Sight</strong><br>
+            Uvedení hráče do deadscreenu (zabití postavy). Nutné mít opodstatněný a doložitelný předchozí důvod.
+          </li>
+          <li>
+            <strong>1.8. NVL – Not Valuing Your Life</strong><br>
+            Nevážení si vlastního života (týká se i ztráty zaměstnání, vozidla apod.).
+          </li>
+          <li>
+            <strong>1.9. Mixing</strong><br>
+            Spojování OOC a IC. Zákaz komunikace odkazující na mimoherní záležitosti.<br>
+            <em>Příklady porušení v OOC:</em> „božstvo to vyřeší“, „brzy bude bouřka“, „tzv. se to nestalo“, „víte jak to myslím“, „svalem mezerník to uděláš“.
+          </li>
+          <li>
+            <strong>1.10. MetaGaming (vč. Revers-Meta)</strong><br>
+            Využití OOC informací nezískaných ve hře. Revers-Meta = snaha získat OOC info skrze <code>/do</code>.<br>
+            <em>Příklady (výsluch PD):</em><br>
+            <code>/do Projela osoba pod vysílačem u Mega Mallu rychlostí 55MPH směrem ke břehu.</code><br>
+            <code>/do Viděl místní jak si osoba u břehu vzala loď, kterou jela 500 metrů od břehu?</code>
+          </li>
+          <li><strong>1.11. FailRP</strong> – Všeobecné porušení pravidel.</li>
+          <li><strong>1.12. PowerGaming</strong> – RP s „nadlidskými“ schopnostmi.</li>
+          <li>
+            <strong>1.13. NonRP Driving</strong><br>
+            Nereálné ježdění (skoky z výšky bez následků, supersport po těžkém offroadu/nezapuštěných kolejích apod.).
+          </li>
+          <li>
+            <strong>1.14. NonRP Injuries</strong><br>
+            RP vlastního zdravotního stavu adekvátně ke zranění (střelná zranění až po skončení přestřelky). Zákaz bindů na RP injuries.
+          </li>
+          <li>
+            <strong>1.15. AssPulling</strong><br>
+            Vytahování větších předmětů bez RP (netýká se dlouhých zbraní).
+          </li>
+          <li>
+            <strong>1.16. PassiveRP + 911</strong><br>
+            Při PassiveRP je povinné psát <code>/911a</code> nebo <code>/911pd</code> (případně <code>/911ems</code>). Uveď základní použitelné info (oblečení, počet, barva/typ vozidla, okolnosti). Nezaerpení/špatné zaerpení může být trestáno. Zákaz schovávání se v podnicích jako „safe zóna“. Po RP se státními složkami a převozu do nemocnice napiš <code>/911pd</code>/<code>/911a</code>; pokud LEO nedorazí do 20 min, lze odejít po zápisu u NPC.<br>
+            <em>Správně:</em> <code>/911a</code> i <code>/911pd</code> – „4 ozbrojení muži u kasína ukradli černou Reblu… jeden měl oranžovou mikinu a masku sovy.“<br>
+            <em>Špatně:</em> „Černá Rebla, dva muži směr Sandy Shores“
+          </li>
+          <li>
+            <strong>1.17. Combat Log</strong><br>
+            Odpojení z probíhající RP akce je zakázáno. Po pádu/restartu serveru MUSÍ RP pokračovat. Pokud pád ukončil akci, napiš <code>/report</code>. Zůstaň připojen min. 15 minut po potenciálně pokračující akci. Při problému s netem/PC informuj ostatní (PM/AT).
+          </li>
+          <li>
+            <strong>1.18. FearRP</strong><br>
+            RP strachu v dané situaci (týká se i ztrát, které si ceníš). Nedodržení = FailRP.<br>
+            <em>Příklady:</em> JobFear, DogFear, GunFear…
+          </li>
+          <li>
+            <strong>1.19. Hood Fear</strong><br>
+            Respekt k „hood“ (i pro policisty – vstup ve větším počtu). Vnímat kulturu území gangu, anomálie jsou brány negativně.
+          </li>
+          <li>
+            <strong>1.20. GrossRP</strong><br>
+            Nechutné RP (mučení, znásilnění, nucený sex…). Každý může RP kdykoliv zastavit. Vyžaduje souhlas všech (u NELEGÁLNÍCH frakcí je GrossRP automaticky schválen – sexuální podnět jen na souhlas). Příchozí hráči musí souhlasit. Trvalé následky nelze (výjimka u CK).
+          </li>
+          <li>
+            <strong>1.21. Vehicle Deathmatch</strong><br>
+            Bezdůvodné bourání do aut/srážení NPC/hráčů.
+          </li>
+          <li>
+            <strong>1.22. Bindy</strong><br>
+            Zákaz bindovat lehání a animace, které zvýhodňují/bugují.
+          </li>
+          <li>
+            <strong>1.23. Vehicle Kill (VK)</strong><br>
+            Úplné odstranění vozidla. Nastává např.:<br>
+            1) Odtah státní složkou s pádným důvodem (neplatné VIN, neviditelná RZ – RZ nelze RPit přes <code>/stav</code>/<code>/do</code>).<br>
+            2) Rozhodnutí admina (např. skok do vody na mole u Pearls).<br>
+            Vozidla parkuj do garáže. Pokud zamkneš a někdo ho zneužije, může se VK vztáhnout i na něj.
+          </li>
+          <li>
+            <strong>1.24. Copbaiting</strong><br>
+            Úmyslná provokace policie bez důvodu (např. záměrné porušování předpisů před hlídkou).
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- 2) ZÁKLADNÍ PRAVIDLA -->
+    <details>
+      <summary>2) Základní pravidla</summary>
+      <ol>
+        <li>Pravidla jsou zaměřena na stabilní RP prostředí a férovou zábavu pro všechny.</li>
+        <li>Očekává se dodržování pravidel a podpora kvalitního RP.</li>
+        <li>Vymlouvání se na „neexistující pravidlo“ může být trestáno jako kazení zážitku.</li>
+        <li>Chovej se, jak bys jednal v reálném světě (s ohledem na svět GTA).</li>
+      </ol>
+    </details>
+
+    <!-- 3) OBECNÁ PRAVIDLA -->
+    <details>
+      <summary>3) Obecná pravidla</summary>
+      <ol>
+        <li>Rozhodnutí A-Teamu je konečné a musí se respektovat (diskuze slušně a v míře).</li>
+        <li>Povolen jen jeden herní účet (jeden Discord).</li>
+        <li>WHITELIST se odebírá pouze pokud tak rozhodne řešící admin.</li>
+        <li>Odvolání proti BAN/PERMABAN probíhá přes voice na Discordu (PERMABAN nejdříve za 30 dní).</li>
+        <li>Nezatižuj A-Team zprávami; komunikace výhradně přes tickety (pokud A-Team neurčí jinak).</li>
+        <li>Skip RP pouze výjimečně a po schválení všemi zúčastněnými.</li>
+        <li>Programy třetích stran jsou zakázány (cheaty/hacky = bez možnosti unbanu).</li>
+        <li>Zákaz shazovat RP jiných (vulgárně apod.). Pochybnosti řeš přes A-Team.</li>
+      </ol>
+    </details>
+
+    <!-- 4) PRAVIDLA KOMUNIKACE -->
+    <details>
+      <summary>4) Pravidla komunikace (ve hře i na Discordu)</summary>
+      <ol>
+        <li>K mimoherní komunikaci slouží výhradně Discord: <a href="https://discord.gg/unityroleplay" target="_blank" rel="noopener">https://discord.gg/unityroleplay</a></li>
+        <li>K řešení ticketů slouží: <a href="https://discord.gg/XCjkwQwyQe" target="_blank" rel="noopener">https://discord.gg/XCjkwQwyQe</a></li>
+        <li>Zákaz spamu kdekoliv, kde lze psát.</li>
+        <li>Každý A-Team je pod dohledem majitele; porušení je trestáno. Podezření řeš s majitelem/Managementem (diskrétně).</li>
+        <li>Nahrávání bez souhlasu účastníků je zakázáno (výjimka: důkazní materiál).</li>
+        <li>Ve veřejných místnostech zákaz hudby, otravného zvuku, měničů hlasu bez povolení.</li>
+        <li>Zákaz šířit cizí soukromé info bez písemného souhlasu.</li>
+        <li>STEAM jméno musí korespondovat s Discordem (nedodržení → kick/ban). Výjimka: A-Team mimo nelegální frakce.</li>
+        <li>Zákaz hrotů a hádek.</li>
+        <li>Zákaz zasahovat do blokace jiného uživatele (pokud nevyzve A-Team).</li>
+        <li>Zákaz napodobovat A-Team a šířit identity/info o členech týmu.</li>
+        <li>Zákaz vulgarit v jakémkoliv rozsahu.</li>
+        <li>Zákaz urážení, vyhrožování a strhávání pozornosti nemístným chováním.</li>
+        <li>Zákaz odkazování na jiné portály/servery, nabádání k nekalé činnosti a nelegálnímu obsahu.</li>
+        <li>Komunikace s A-Teamem výhradně přes ticket systém.</li>
+        <li>Na frakčních Discordech může být neomezený počet členů A-Teamu (vč. gang adminů).</li>
+      </ol>
+    </details>
+
+    <!-- 5) MULTICHAR -->
+    <details>
+      <summary>5) Multichar</summary>
+      <ol>
+        <li>Zákaz poznávat hráče podle hlasu.</li>
+        <li>Nelze být za více postav v jedné frakci.</li>
+        <li>Státní složka i nelegální frakce vždy jen za jednu postavu (výjimky přes ticket). Nelze být zároveň např. LSSD a EMS za jednu postavu.</li>
+        <li>Postavy se nesmí osobně znát.</li>
+        <li>Nelze být šéfem/majitelem více než 1 frakce (napříč postavami).</li>
+        <li>RP zvířete/dítěte jen po schválení A-Teamem.</li>
+        <li>Člen nelegální frakce nemůže být souběžně ve dvou nelegálních frakcích.</li>
+      </ol>
+    </details>
+
+    <!-- 6) ROLEPLAY -->
+    <details>
+      <summary>6) Roleplay</summary>
+      <ol>
+        <li>Používá se Kalifornský zákoník.</li>
+        <li>Reporty se řeší výhradně na ticket Discordu.</li>
+        <li>Využívání bugů/chyb/špatného nastavení je zakázáno a trestáno.</li>
+        <li>Co je v inventáři, to má osoba u sebe.</li>
+        <li>Při honičce s policií zákaz ukládat vozidlo do garáže a opouštět hru do 15 minut od ukončení akce.</li>
+        <li>Striktní zákaz N-wordů a zakázaných slov, výjimka pouze „Nigga“.</li>
+        <li>RP průstřelu do vesty jen do doby smrti (po úmrtí už ne).</li>
+        <li>Vykrádané místo: uvnitř neomezeně rukojmích, venku max. 1 a jen pokud je jeden i uvnitř. NPC rukojmí pouze v obchodě (pokud není reálný hráč). Jinde (banka, klenotnictví) zakázáno.</li>
+        <li>Zákaz vyžadovat výkupné při vykrádání banky/obchodu/klenotnictví.</li>
+        <li>Safezóny zde nejsou.</li>
+        <li>Zákaz sázet v interiérech „na port“. Jinde dle půdy (květináč/zem).</li>
+        <li>PK jen v DS; po PK si pamatuješ jen malé detaily. PK lze RPit dle vlastního uvážení a situace.</li>
+        <li>Zákaz zneužívat wheelie (zadní kolo) k nepřiměřenému zrychlování.</li>
+        <li>Zákaz použití G-signálu na nelegálních lokacích.</li>
+        <li>Death Screen = automatické bezvědomí.</li>
+        <li>Zákaz „DC panic buttonu“.</li>
+        <li>Střelba z vrtulníku jen se schválením vyšší hodnosti a pilota, nebo nad oceánem u ostrova (např. při střelbě po policejním vrtulníku).</li>
+        <li>Zákaz používání převlékacího menu bez RP na místech, kde to nedává smysl.</li>
+        <li>Řiď se lorem postavy (změny musí dávat smysl; zákaz zneužívat znalosti/skillset napříč rolemi).</li>
+        <li>Únosy za účelem nuceného sběru/předělu drog jsou zakázané.</li>
+        <li>Boosting Tablet – zákaz využít odtahovku k obcházení minihry.</li>
+        <li>RP s výbušninami/trhavinami jen po schválení A-Teamem (ticket).</li>
+        <li>Zákaz nošení frakčního oblečení bez adekvátního RP (MC vesty, policejní uniformy, SB wear pro podniky, balistické kartel vesty jen na Cayu, doplňky frakcí).</li>
+        <li>Zákaz vaření metamfetaminu na Cayo Perico.</li>
+        <li>Nedodržení instrukcí DoT k letovým zónám/výškám bude trestáno. Nesmyslné akrobatické kousky zakázány.</li>
+      </ol>
+    </details>
+
+    <!-- 7) FRAKCE -->
+    <details>
+      <summary>7) Frakce</summary>
+      <ol>
+        <li>
+          <strong>Žádosti o frakce</strong><br>
+          – Žádost přes ticket systém, min. 5 členů.<br>
+          <em>Vzor žádosti:</em> Název • Majitel (OOC nick) • Seznam členů (OOC) • Lore (min. 150 slov) • Hierarchie (od nejnižší pozice) • Popis (co a proč) • Sídlo (foto/název) • Požadavky na DEV
+        </li>
+        <li><strong>Práva a povinnosti</strong> – Frakce musí plnit aktivity a využívat výhody; neaktivní frakce může být zrušena Managementem frakcí.</li>
+        <li><strong>Komunikace</strong> – Vlastní IC Discord, minimálně jeden Admin; kdokoliv z admin týmu se může připojit (mimo konkurenci).</li>
+        <li><strong>Interiéry</strong> – Sídla/podniky/garáže jsou uzamčeny, pokud není žádný člen frakce online.</li>
+        <li>
+          <strong>Limit členů</strong><br>
+          Legální frakce: bez limitu.<br>
+          Nelegální frakce: Gang max 10 (+5 při dlouhodobém kvalitním RP), MC kluby max 15 (+5), Kartel/Mafie/Syndicate max 20 + 5 brigáda (+5 při dlouhodobém kvalitním RP).
+        </li>
+        <li><strong>Spojenectví nelegálních frakcí</strong> – Spojit se lze jen s jednou nelegální frakcí, s IC důvodem a smyslem.</li>
+        <li>
+          <strong>Raidy/Vypalování</strong> – Schvaluje A-Team přes ticket.<br>
+          – Vypalování jen Molotov; ne granáty/výbušniny/odpal kamionu.<br>
+          – Jen na zjištěné sídlo dané frakce; zákaz střelby do nezúčastněných.<br>
+          – Kontaktuj nezainteresovaného člena A-Teamu, který akci dohlédne (může přidat požár).<br>
+          – Raid pouze ONLINE způsobem (musí být uvnitř někdo, kdo se postaví). Vyhnutí se raidu odpojením = CombatLog/Vyhýbání RP.<br>
+          – I „fast content“ (např. pawnshop) = RAID → nutné žádat.<br>
+          – Při schváleném nelegálním raidu: dostane-li útočník PK a obránci ho chytí, mají povoleno situační CK (na místě boss/pravá ruka).
+        </li>
+        <li>
+          <strong>Návrat do RP po oživení</strong><br>
+          Legální frakce: 30 minut • Státní složky: 30 minut • Nelegální frakce: 45 minut
+        </li>
+        <li>
+          <strong>Únosy/Zatčení</strong><br>
+          Nelegální frakce: držení max 3 hodiny (prodloužení přes admina, max 24h), musí probíhat interakce (jinak AT ukončí).<br>
+          Státní složky: držení max 6 hodin (výjimka přes soudce až 24h; ideálně předat případy při odchodu). Výjimka při uvěznění ve 23:59 – odpočet od 12:00 další den.
+        </li>
+        <li><strong>Uniformy státních složek</strong> – Nerespektování předepsaných uniforem = FailRP.</li>
+        <li><strong>Korupce státních složek</strong> – Žádost přes ticket o typ korupce. Přechovávání kontrabandu bez schválení = neschválená korupce.</li>
+        <li>
+          <strong>Snitching</strong> – Lze si zažádat o právo snitchovat (max 2 postavy).<br>
+          <em>Správně:</em> Po zabití bratra cartel zničíš informováním PD (dlouhodobé RP).<br>
+          <em>Špatně:</em> Sdělíš PD důvěrné info jen kvůli vyhnutí se pokutě.
+        </li>
+        <li>
+          <strong>Nelegální frakční sídla</strong> – Útoky na sídla bez povoleného raidu jsou zakázány. Focení/provokace v OOC = toxicita. Sledovat sídla je nutné nenápadně.
+        </li>
+      </ol>
+    </details>
+
+    <!-- 8) CK – CHARACTER KILL -->
+    <details>
+      <summary>8) CK – Character Kill</summary>
+      <ol>
+        <li>
+          <strong>Všeobecně</strong> – CK musí mít pádný důvod. Nesouhlas → odvolání k A-Team. CK může udělit pouze žadatel nebo pověřená osoba. IC jméno nelze brát z faktur. Žádost musí být kompletní a pravdivá (jinak neschváleno/odvoláno).
+        </li>
+        <li>
+          <strong>Žádost</strong> – CK schvaluje AT (pádný důvod + správně napsaná žádost).<br>
+          <em>Formát:</em> Důvod • IC jméno cílové postavy • po udělení CK napiš do LOOC: „CK Jméno postavy“.
+        </li>
+        <li><strong>Ztráta majetku</strong> – Při CK přicházíš o Postavu, Vozidla, Kufry, Motely, Villy apod.</li>
+        <li><strong>SelfCK</strong> – Jen po schválení AT. Po schválení pošli screen zaerpěného CK do ticketu.</li>
+        <li><strong>Frakční CK</strong> – Nelze udělit na celou frakci.</li>
+        <li>
+          <strong>Interní CK (ILLEGAL)</strong> – Boss a vybraní mají automaticky povolené CK na svých členech (důvody: nekvalitní RP, porušení interních pravidel). Povinnost: screen CK + důvod do frakčního ticketu. Hráč se může odvolat u AT.
+        </li>
+        <li>
+          <strong>Jail CK</strong> – Uděluje LSPD/LSSD na základě obsáhlého spisu (přepočet: 0–11 měsíců = 1 min, 1 rok = 2 min; po 240 min/120 let lze vyhlásit JailCK). Tresty se sčítají.
+        </li>
+        <li>
+          <strong>Situační CK</strong> – Pomsta v dané RP akci (např. zabití bratra před tebou). Po akci může admin vyzvat k obhájení.
+        </li>
+        <li><strong>Po CK</strong> – Nelze se vrátit ke stejné frakci 14 dní.</li>
+        <li><strong>Po CK</strong> – Nelze vstoupit do jakékoli nelegální frakce 14 dní (nelegální aktivity bez jobu = smazání charu).</li>
+      </ol>
+    </details>
+
+    <!-- 9) PVP PRAVIDLA -->
+    <details>
+      <summary>9) PvP pravidla</summary>
+      <ol>
+        <li>Hráč nesmí vědomě vyvolat RP akci s PD jen za účelem zabití.</li>
+        <li>Náhodné hledání hráčů nebo frakčních sídel je zakázáno.</li>
+        <li>Raidování v podnicích za účelem únosu/střelby je zakázáno (možné jen po schválení ticketem, dává-li to smysl).</li>
+        <li>Při únosu a udělení PK/DS (bezvědomí) si nelze zaerpit vlastní ošetření a žádat revive.</li>
+        <li>Zákaz programů třetích stran (PVP packy, co mění hru – propy, keře, den/noc atd.). Tracery → hrozí warn → neodstranění = permaban. Povolené jen packy zlepšující FPS.</li>
+        <li>Bunkry: raid za oprávněného podezření je automaticky schválen (osoba unesena do objektu). Mějte důkazy (záznamy). LEO dle zákona.</li>
+        <li>Nelegální sběrné lokace: není nutná RP interakce před konfrontací, pokud je na místě 3+ hráčů. Prioritou je ale RP.</li>
+        <li>Zákaz kempení na nelegálních lokacích (čekání za dveřmi varen, v křoví apod.).</li>
+        <li>Looting výbavy státních složek je zakázán (pokud jsou ve službě).</li>
+        <li>Přísný zákaz připojení na frakční DC přes telefon/cloudové appky.</li>
+        <li>Zákaz střelby bez adekvátního RP důvodu a předchozí RP interakce (např. omylem nabourání není důvod; to, že „za vámi někdo jede“, také není důvod).</li>
+        <li>10 minut před restartem je zakázáno zahajovat nelegální aktivity (netýká se prodeje drog).</li>
+      </ol>
+    </details>
+  </div>
+</section>
+<!-- Cayo -->
+<section id="cayo-perico">
+  <div class="container">
+    <h2>🏝️ Cayo Perico</h2>
+    <p>
+      Tento ostrov je rozdělen na více částí viz. obrázek níže.
+    </p>
+
+    <ul>
+      <li><strong>Legální část</strong> –  platí zde pravidlo <em>Passive</em>.</li>
+      <li><strong>Nelegální část</strong> – kdokoliv Vám může, jakkoliv ublížit nebo Vás unést. Neplatí zde pravidlo <em>Passive</em>.</li>
+    </ul>
+
+    <div class="map-box">
+      <img src="cayo_mapa.png" alt="Mapa Cayo Perico">
+    </div>
+  </div>
+</section>
+
+<style>
+  #cayo-perico {
+    margin-top: 50px;
+  }
+  #cayo-perico h2 {
+    margin-bottom: 10px;
+  }
+  #cayo-perico ul {
+    list-style: disc;
+    margin-left: 20px;
+    margin-bottom: 20px;
+  }
+  .map-box {
+    max-width: 600px;
+    margin-top: 10px;
+  }
+  .map-box img {
+    width: 100%;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+  }
+</style>
+<!-- řízení -->
+    <section id="zkracene-trestni-rizeni">
+  <div class="container">
+    <h2>⚖️ Zkrácené trestní řízení</h2>
+    <p>
+      Zkrácené trestní řízení je rychlejší proces projednání trestu, který se používá v případech, kdy je součet nejnižších trestů do 30 let odnětí svobody.
+      Tento proces umožňuje obviněnému a orgánům činným v trestním řízení (LEO, prokurátor, soud) dojít k dohodě o vině a trestu bez nutnosti hlavního líčení.
+    </p>
+    
+    <h3>Hlavní zásady</h3>
+    <ul>
+      <li>Platí pouze pro tresty, jejichž součet nepřekročí 30 let odnětí svobody.</li>
+      <li>Pokud obviněný souhlasí s trestem, může být dohoda uzavřena přímo s LEO (do 20 let) nebo s prokurátorem (nad 20 let).</li>
+      <li>Pokud obviněný nesouhlasí, prokurátor předloží nový návrh trestu.</li>
+      <li>Pokud ani nový návrh není přijat, obviněný může požádat o hlavní líčení.</li>
+      <li>Soud má pravomoc návrh trestu upravit, nebo vyhovět žádosti obviněného.</li>
+    </ul>
+
+    <div class="flowchart">
+      <img src="postup.png" alt="Postup zkráceného trestního řízení">
+    </div>
+    
+    <p class="muted">
+      Tento postup pomáhá urychlit řešení méně závažných trestných činů a zajišťuje férové podmínky pro všechny strany.
+    </p>
+  </div>
+</section>
+
+<style>
+  #zkracene-trestni-rizeni {
+    margin-top: 50px;
+  }
+  #zkracene-trestni-rizeni h2 {
+    margin-bottom: 10px;
+  }
+  #zkracene-trestni-rizeni ul {
+    list-style: disc;
+    margin-left: 20px;
+    margin-bottom: 20px;
+  }
+  .flowchart {
+    max-width: 800px;
+    margin-top: 15px;
+  }
+  .flowchart img {
+    width: 100%;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+  }
+  .muted {
+    color: #777;
+    font-size: 0.9em;
+  }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Zákoník -->
+    <section id="zakonik">
+  <div class="container">
+    <h2>⚖️ Zákoník / trestní sazby</h2>
+    <p class="muted">Oficiální zákoník RevalRP (2025)</p>
+
+    <!-- DOJ -->
+    <details open>
+      <summary>Department of Justice – struktura a význam</summary>
+      <p>Department of Justice je nejvyšší exekutivní justiční útvar San Andreas, který nese odpovědnost za výkon spravedlnosti.</p>
+      <p>Po reformě soudnictví (1. 11. 2023) převzal DOJ veškerou soudní moc. Nyní v čele soudu Los Santos stojí předseda a místopředseda.</p>
+      <p><strong>Struktura DOJ:</strong></p>
+      <ul>
+       
+      </ul>
+    </details>
+
+    <!-- Zákony a vyhlášky -->
+    <details>
+      <summary>Zákony a vyhlášky</summary>
+
+      <!-- Zákon č. 01/2025 -->
+      <details>
+        <summary>Zákon č. 01/2025 – O organizaci státní správy</summary>
+        <table>
+          <thead>
+            <tr><th>§</th><th>Název / obsah</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>§ 1</td>
+              <td>
+                Státní orgány San Andreas: GSoSA, Department of Commerce, Department of Labor, Department of Justice, Department of Finance.
+              </td>
+            </tr>
+            <tr>
+              <td>§ 2</td>
+              <td>
+                Pravomoci GSoSA: reprezentace státu, jmenování soudců, milosti, schvalování zákonů a vyznamenání, vedení výběrových řízení, úprava struktury úřadů.
+              </td>
+            </tr>
+            <tr>
+              <td>§ 3</td>
+              <td>
+                DoC & DoL: zabavují majetek (trestné/neaktivní), zajišťují aukce, zastupují stát v řízeních.
+              </td>
+            </tr>
+            <tr>
+              <td>§ 4</td>
+              <td>
+                DOJ: organizuje trestní řízení, fungování soudů, státních zástupců, krizové řízení, dozor nad bezpečností.
+              </td>
+            </tr>
+            <tr>
+              <td>§ 5</td>
+              <td>
+                Department of Finance: příprava zákonů o měně, prodej státního majetku s DoC/DoL, vedení státního účetnictví.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+
+      <!-- Ústavní dodatky -->
+      <details>
+        <summary>Ústava USA – Dodatky</summary>
+        <ul>
+          <li>1. dodatek: svoboda náboženství, projevu, tisku, shromažďování, petiční právo.</li>
+          <li>2. dodatek: právo držet a nosit zbraně.</li>
+          <li>4. dodatek: zákaz neoprávněných prohlídek, zabavení bez soudního příkazu.</li>
+          <li>5. dodatek: práva obviněného – spravedlivý proces, zákaz dvojího stíhání.</li>
+          <li>6. dodatek: právo na rychlý veřejný proces, obhájce, konfrontaci svědků.</li>
+          <li>7. dodatek: zákaz nadměrných pokut, kauce a krutých trestů.</li>
+        </ul>
+      </details>
+
+      <!-- Zákon č. 02/2025 -->
+      <details>
+        <summary>Zákon č. 02/2025 – O státních složkách</summary>
+        <table>
+          <thead>
+            <tr><th>§</th><th>Obsah</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>§ 1</td><td>Státní složky zahrnují: LSPD, LSSD, SAND, EMS/LSFD, FAA.</td></tr>
+            <tr><td>§ 2</td><td>LSPD: jednotná ozbrojená složka k ochraně majetku a zdraví; v čele Chief, jmenován GSoSA & DOJ.</td></tr>
+            <tr><td>§ 3</td><td>LSSD: obdobné jako LSPD, v kompetenci stejného vedení.</td></tr>
+            <tr><td>§ 4</td><td>FAA: stojí za bezpečnost letového provozu; vedení jmenuje GSoSA & DOJ.</td></tr>
+            <tr><td>§ 5</td><td>SAND: působí na ostrovech a vodách; v čele Admirál; jmenování GSoSA & DoD.</td></tr>
+            <tr><td>§ 6</td><td>EMS/LSFD: záchranné a hasičské služby; vedení skládá z Director EMS a Chief LSFD.</td></tr>
+            <tr><td>§ 7</td><td>Commissioner LSPD/LSSD má velení, disciplinární pravomoc, vytváří interní předpisy, jedná zákonně a eticky.</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <!-- Zákon č. 10/2025 – Lidská práva -->
+      <details>
+        <summary>Zákon č. 10/2025 – Lidská práva</summary>
+        <p>List základních práv a svobod (Články 1 až 11), např. právo na život, ochranu, rovnost před zákonem, zákaz mučení, svoboda víry atd.</p>
+      </details>
+
+      <!-- Zákon č. 11/2025 – Povinnosti občana -->
+      <details>
+        <summary>Zákon č. 11/2025 – Základní povinnosti</summary>
+        <ul>
+          <li>Prokázání totožnosti na vyžádání úřední osoby.</li>
+          <li>Poslech pokynů, testy na drogy/alkohol, poskytnutí první pomoci.</li>
+          <li>Dodržování zákoníku (platnost od 02/06/2022 20:22), držení dokladů, respekt k veřejnému pořádku a nařízením.</li>
+        </ul>
+      </details>
+
+      <!-- Zákon č. 12/2025 – Obecná ustanovení -->
+      <details>
+        <summary>Zákon č. 12/2025 – Obecná ustanovení</summary>
+        <ul>
+          <li>Trestní odpovědnost fyzických osob starších 21 let.</li>
+          <li>Recidiva: nad 90 let ve vězení → doživotí.</li>
+          <li>Dohoda o vině do 10 let trestu, bez soudu.</li>
+          <li>Podmíněné tresty do 5 dní s podmínkou nekonání nového činu.</li>
+          <li>Definice terorismu, organizovaného zločinu, s tresty podle závažnosti.</li>
+        </ul>
+      </details>
+
+      <!-- Zákon č. 1/2025 – Trestné činy a přestupky -->
+      <details>
+        <summary>Zákon č. 1/2025 – Trestné činy a přestupky</summary>
+        <p>Obsahuje podrobné sankce za činy jako ublížení na zdraví, vraždy, zbraně, únos, krádeže, loupeže, majetkové trestné činy, korupce, nelegální lov, atd., včetně rozsáhlého §1 až §42.</p>
+      </details>
+
+    </details>
+
+  </div>
+</section>
+
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <h2>❓ FAQ</h2>
+        <details>
+          <summary>Jak se připojit na server?</summary>
+          <p>Stačí kliknout na <a class="pill" href="https://discord.gg/RSCt4NgWxE">Discord</a>, projít pravidla a žádost o whitelist. Náš tým ti rychle odpoví.</p>
+        </details>
+        <details>
+          <summary>Je server CZ/SK a od kolika let?</summary>
+          <p>Server je CZ/SK. Doporučený věk 16+, ale rozhoduje kvalita projevu a ochota roleplayovat.</p>
+        </details>
+        <details>
+          <summary>Jaké jsou pravidla a ekonomika?</summary>
+          <p>Férová ekonomika bez pay-to-win. Pravidla stavíme na příbězích a respektu. Kompletní pravidla najdeš výše.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        <a href="https://discord.gg/RSCt4NgWxE" class="pill">Discord</a>
+        · <span class="muted">Instagram</span> · <span class="muted">TikTok</span>
+      </p>
+      <p style="margin-top:.4rem">© <span id="year"></span> RevalRP — Všechna práva vyhrazena.</p>
+    </div>
+  </footer>
+
+  <script>
+    // burger menu
+    const burger = document.getElementById('burger');
+    const navMenu = document.getElementById('navMenu');
+    burger?.addEventListener('click',()=>{
+      const open = navMenu.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(open));
+    });
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+    // simple reveal on scroll
+    const els=[...document.querySelectorAll('.card, .update, details, .member')];
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('fade-up'); io.unobserve(e.target); } });
+    },{threshold:.08});
+    els.forEach(el=>io.observe(el));
+  </script>
+</body>
+</html>
